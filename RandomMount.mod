@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ModuleFile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" >
 
-	<UiMod name="RandomMount" version="0.0.1" date="25/03/2024" autoenabled="true">
+	<UiMod name="RandomMount" version="0.2.0" date="21/02/2026" autoenabled="true">
 		<Author name="Braguette | Sorceress" email="erolgamer@hotmail.fr" />
-    	<Description text="Randomly choose the best mount."/>
+    	<Description text="Randomly choose the best mount. /rm show to open settings UI."/>
 		<VersionSettings gameVersion="1.4.5" windowsVersion="1.0" savedVariablesVersion="1.0" />
 		<WARInfo>
 			<Categories>
@@ -46,6 +46,10 @@
 		</Dependencies>
 
 		<Files>
+			<File name="RandomMountConstants.lua"/>
+			<File name="RandomMountCore.lua"/>
+			<File name="RandomMountUI.xml"/>
+			<File name="RandomMountUI.lua"/>
 			<File name="RandomMount.lua"/>
 		</Files>
 

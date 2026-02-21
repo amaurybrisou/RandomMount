@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Interface xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../InterfaceCore/Interface.xsd">
+<Windows>
+
+    <!-- ============================================================ -->
+    <!-- Row template for the mount list                              -->
+    <!-- WAR anchor semantics: point=ref anchor, relativePoint=self   -->
+    <!--   right→left  means  Self.LEFT = Ref.RIGHT  (to the RIGHT)  -->
+    <!--   bottomleft→topleft  means  Self.TOP = Ref.BOTTOM (BELOW)  -->
+    <!-- ============================================================ -->
+    <Window name="RandomMountRowTemplate">
+        <Size><AbsPoint x="460" y="28" /></Size>
+        <Windows>
+            <FullResizeImage name="$parentBackground" inherits="EA_FullResizeImage_TintableSolidBackground">
+                <Size><AbsPoint x="460" y="28" /></Size>
+                <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft">
+                        <AbsPoint x="0" y="0" />
+                    </Anchor>
+                </Anchors>
+            </FullResizeImage>
+
+            <!-- Mount icon -->
+            <DynamicImage name="$parentIcon" textureScale="1.0" handleinput="false" layer="secondary">
+                <Size><AbsPoint x="24" y="24" /></Size>
+                <Anchors>
+                    <Anchor point="left" relativePoint="left">
+                        <AbsPoint x="4" y="0" />
+                    </Anchor>
+                </Anchors>
+            </DynamicImage>
+
+            <!-- Mount name (to the RIGHT of icon) -->
+            <Label name="$parentName" font="font_default_text" textalign="leftcenter" layer="secondary">
+                <Size><AbsPoint x="250" y="28" /></Size>
+                <Anchors>
+                    <Anchor point="right" relativePoint="left" relativeTo="$parentIcon">
+                        <AbsPoint x="6" y="0" />
+                    </Anchor>
+                </Anchors>
+            </Label>
+
+            <!-- Mount ID (to the RIGHT of name) -->
+            <Label name="$parentID" font="font_default_text" textalign="center" layer="secondary">
+                <Size><AbsPoint x="60" y="28" /></Size>
+                <Anchors>
+                    <Anchor point="right" relativePoint="left" relativeTo="$parentName">
+                        <AbsPoint x="4" y="0" />
+                    </Anchor>
+                </Anchors>
+            </Label>
+
+            <!-- Status label (to the RIGHT of ID) -->
+            <Label name="$parentStatus" font="font_default_text" textalign="center" layer="secondary">
+                <Size><AbsPoint x="90" y="28" /></Size>
+                <Anchors>
+                    <Anchor point="right" relativePoint="left" relativeTo="$parentID">
+                        <AbsPoint x="4" y="0" />
+                    </Anchor>
+                </Anchors>
+            </Label>
+        </Windows>
+
+        <EventHandlers>
+            <EventHandler event="OnLButtonUp" function="RandomMountUI.OnRowClick" />
+            <EventHandler event="OnRButtonUp" function="RandomMountUI.OnRowRightClick" />
+            <EventHandler event="OnMouseOver" function="RandomMountUI.OnRowMouseOver" />
+            <EventHandler event="OnMouseOverEnd" function="RandomMountUI.OnRowMouseOverEnd" />
+        </EventHandlers>
+    </Window>
+
+    <!-- ============================================================ -->
+    <!-- Main RandomMount Settings Window                             -->
+    <!-- ============================================================ -->
+    <Window name="RandomMountWindow" movable="true" layer="secondary" savesettings="true">
+        <Size><AbsPoint x="520" y="520" /></Size>
+        <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="Root">
+                <AbsPoint x="0" y="0" />
+            </Anchor>
+        </Anchors>
+
+        <Windows>
+            <!-- Background frame -->
+            <Window name="$parentBackground" inherits="EA_Window_DefaultFrame">
+                <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft">
+                        <AbsPoint x="0" y="32" />
+                    </Anchor>
+                    <Anchor point="bottomright" relativePoint="bottomright" />
+                </Anchors>
+            </Window>
+
+            <!-- Title bar -->
+            <Window name="$parentTitleBar" inherits="EA_TitleBar_Default" />
+
+            <!-- Close button -->
+            <Button name="$parentClose" inherits="EA_Button_DefaultWindowClose">
+                <EventHandlers>
+                    <EventHandler event="OnLButtonUp" function="RandomMountUI.Hide" />
+                </EventHandlers>
+            </Button>
+
+            <!-- ======== Tab Buttons ======== -->
+            <Button name="$parentTabMounts" inherits="EA_Button_Tab" layer="overlay">
+                <Size><AbsPoint x="120" y="28" /></Size>
+                <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft">
+                        <AbsPoint x="20" y="68" />
+                    </Anchor>
+                </Anchors>
+                <EventHandlers>
+                    <EventHandler event="OnLButtonUp" function="RandomMountUI.OnTabClick" />
+                </EventHandlers>
+            </Button>
+
+            <Button name="$parentTabBlacklist" inherits="EA_Button_Tab" layer="overlay">
+                <Size><AbsPoint x="120" y="28" /></Size>
+                <Anchors>
+                    <Anchor point="right" relativePoint="left" relativeTo="$parentTabMounts">
+                        <AbsPoint x="2" y="0" />
+                    </Anchor>
+                </Anchors>
+                <EventHandlers>
+                    <EventHandler event="OnLButtonUp" function="RandomMountUI.OnTabClick" />
+                </EventHandlers>
+            </Button>
+
+            <Button name="$parentTabSettings" inherits="EA_Button_Tab" layer="overlay">
+                <Size><AbsPoint x="120" y="28" /></Size>
+                <Anchors>
+                    <Anchor point="right" relativePoint="left" relativeTo="$parentTabBlacklist">
+                        <AbsPoint x="2" y="0" />
+                    </Anchor>
+                </Anchors>
+                <EventHandlers>
+                    <EventHandler event="OnLButtonUp" function="RandomMountUI.OnTabClick" />
+                </EventHandlers>
+            </Button>
+
+            <!-- ======================================================== -->
+            <!-- TAB 1: Available Mounts                                  -->
+            <!-- ======================================================== -->
+            <Window name="$parentMountsContent" movable="false">
+                <Size><AbsPoint x="480" y="360" /></Size>
+                <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft">
+                        <AbsPoint x="20" y="100" />
+                    </Anchor>
+                </Anchors>
+
+                <Windows>
+                    <!-- Column headers -->
+                    <Label name="$parentHeaderIcon" font="font_default_text_bold" textalign="center">
+                        <Size><AbsPoint x="30" y="20" /></Size>
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft">
+                                <AbsPoint x="4" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+                    <Label name="$parentHeaderName" font="font_default_text_bold" textalign="leftcenter">
+                        <Size><AbsPoint x="250" y="20" /></Size>
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentHeaderIcon">
+                                <AbsPoint x="6" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+                    <Label name="$parentHeaderID" font="font_default_text_bold" textalign="center">
+                        <Size><AbsPoint x="60" y="20" /></Size>
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentHeaderName">
+                                <AbsPoint x="4" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+                    <Label name="$parentHeaderStatus" font="font_default_text_bold" textalign="center">
+                        <Size><AbsPoint x="90" y="20" /></Size>
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentHeaderID">
+                                <AbsPoint x="4" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+
+                    <!-- Scroll area for mount list (BELOW headers) -->
+                    <Window name="$parentScrollArea" movable="false">
+                        <Size><AbsPoint x="480" y="330" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentHeaderName">
+                                <AbsPoint x="-36" y="4" />
+                            </Anchor>
+                        </Anchors>
+                    </Window>
+                </Windows>
+            </Window>
+
+            <!-- ======================================================== -->
+            <!-- TAB 2: Blacklist                                         -->
+            <!-- ======================================================== -->
+            <Window name="$parentBlacklistContent" movable="false">
+                <Size><AbsPoint x="480" y="360" /></Size>
+                <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft">
+                        <AbsPoint x="20" y="100" />
+                    </Anchor>
+                </Anchors>
+
+                <Windows>
+                    <!-- Column headers -->
+                    <Label name="$parentHeaderIcon" font="font_default_text_bold" textalign="center">
+                        <Size><AbsPoint x="30" y="20" /></Size>
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft">
+                                <AbsPoint x="4" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+                    <Label name="$parentHeaderName" font="font_default_text_bold" textalign="leftcenter">
+                        <Size><AbsPoint x="300" y="20" /></Size>
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentHeaderIcon">
+                                <AbsPoint x="6" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+                    <Label name="$parentHeaderID" font="font_default_text_bold" textalign="center">
+                        <Size><AbsPoint x="80" y="20" /></Size>
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentHeaderName">
+                                <AbsPoint x="4" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+
+                    <!-- Scroll area for blacklist (BELOW headers) -->
+                    <Window name="$parentScrollArea" movable="false">
+                        <Size><AbsPoint x="480" y="330" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentHeaderName">
+                                <AbsPoint x="-36" y="4" />
+                            </Anchor>
+                        </Anchors>
+                    </Window>
+                </Windows>
+            </Window>
+
+            <!-- ======================================================== -->
+            <!-- TAB 3: Settings / Add Unknown Mount                      -->
+            <!-- ======================================================== -->
+            <Window name="$parentSettingsContent" movable="false">
+                <Size><AbsPoint x="480" y="360" /></Size>
+                <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft">
+                        <AbsPoint x="20" y="100" />
+                    </Anchor>
+                </Anchors>
+
+                <Windows>
+                    <!-- Min Level Setting -->
+                    <Label name="$parentMinLevelLabel" font="font_default_text" textalign="leftcenter">
+                        <Size><AbsPoint x="200" y="24" /></Size>
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft">
+                                <AbsPoint x="10" y="10" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+
+                    <!-- Min level edit box (to the RIGHT of label) -->
+                    <EditBox name="$parentMinLevelEdit" inherits="EA_EditBox_DefaultFrame" maxchars="3" input="numbers">
+                        <Size><AbsPoint x="60" y="28" /></Size>
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentMinLevelLabel">
+                                <AbsPoint x="10" y="0" />
+                            </Anchor>
+                        </Anchors>
+                        <EventHandlers>
+                            <EventHandler event="OnKeyEnter" function="RandomMountUI.OnMinLevelChanged" />
+                        </EventHandlers>
+                    </EditBox>
+
+                    <!-- Separator (BELOW MinLevelLabel) -->
+                    <FullResizeImage name="$parentSeparator" inherits="EA_FullResizeImage_TintableSolidBackground">
+                        <Size><AbsPoint x="440" y="2" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentMinLevelLabel">
+                                <AbsPoint x="0" y="15" />
+                            </Anchor>
+                        </Anchors>
+                    </FullResizeImage>
+
+                    <!-- Add Unknown Mount Section (BELOW Separator) -->
+                    <Label name="$parentDropLabel" font="font_default_text" textalign="leftcenter">
+                        <Size><AbsPoint x="440" y="24" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentSeparator">
+                                <AbsPoint x="0" y="15" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+
+                    <!-- Drop zone: drag a mount item here (BELOW DropLabel) -->
+                    <Button name="$parentDropSlot" draganddrop="true" layer="secondary">
+                        <Size><AbsPoint x="64" y="64" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentDropLabel">
+                                <AbsPoint x="10" y="10" />
+                            </Anchor>
+                        </Anchors>
+                        <Windows>
+                            <FullResizeImage name="$parentBorder" inherits="EA_FullResizeImage_TintableSolidBackground">
+                                <Size><AbsPoint x="64" y="64" /></Size>
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft">
+                                        <AbsPoint x="0" y="0" />
+                                    </Anchor>
+                                </Anchors>
+                            </FullResizeImage>
+                            <DynamicImage name="$parentIcon" textureScale="1.0" handleinput="false" layer="overlay">
+                                <Size><AbsPoint x="56" y="56" /></Size>
+                                <Anchors>
+                                    <Anchor point="center" relativePoint="center">
+                                        <AbsPoint x="0" y="0" />
+                                    </Anchor>
+                                </Anchors>
+                            </DynamicImage>
+                        </Windows>
+                        <EventHandlers>
+                            <EventHandler event="OnLButtonUp" function="RandomMountUI.OnDropSlotLButtonUp" />
+                            <EventHandler event="OnMouseOver" function="RandomMountUI.OnDropSlotMouseOver" />
+                            <EventHandler event="OnMouseOverEnd" function="RandomMountUI.OnDropSlotMouseOverEnd" />
+                        </EventHandlers>
+                    </Button>
+
+                    <!-- Info label next to drop slot (to the RIGHT) -->
+                    <Label name="$parentDropInfo" font="font_default_text" textalign="leftcenter">
+                        <Size><AbsPoint x="340" y="64" /></Size>
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentDropSlot">
+                                <AbsPoint x="10" y="0" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+
+                    <!-- Add button (BELOW DropSlot) -->
+                    <Button name="$parentAddButton" inherits="EA_Button_DefaultResizeable" layer="overlay">
+                        <Size><AbsPoint x="120" y="30" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentDropSlot">
+                                <AbsPoint x="0" y="10" />
+                            </Anchor>
+                        </Anchors>
+                        <EventHandlers>
+                            <EventHandler event="OnLButtonUp" function="RandomMountUI.OnAddCustomMount" />
+                        </EventHandlers>
+                    </Button>
+
+                    <!-- Separator 2 (BELOW AddButton) -->
+                    <FullResizeImage name="$parentSeparator2" inherits="EA_FullResizeImage_TintableSolidBackground">
+                        <Size><AbsPoint x="440" y="2" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentAddButton">
+                                <AbsPoint x="0" y="15" />
+                            </Anchor>
+                        </Anchors>
+                    </FullResizeImage>
+
+                    <!-- Custom mounts list header (BELOW Separator2) -->
+                    <Label name="$parentCustomLabel" font="font_default_text_bold" textalign="leftcenter">
+                        <Size><AbsPoint x="440" y="24" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentSeparator2">
+                                <AbsPoint x="0" y="10" />
+                            </Anchor>
+                        </Anchors>
+                    </Label>
+
+                    <!-- Scroll area for custom mounts (BELOW CustomLabel) -->
+                    <Window name="$parentCustomScrollArea" movable="false">
+                        <Size><AbsPoint x="440" y="100" /></Size>
+                        <Anchors>
+                            <Anchor point="bottomleft" relativePoint="topleft" relativeTo="$parentCustomLabel">
+                                <AbsPoint x="0" y="4" />
+                            </Anchor>
+                        </Anchors>
+                    </Window>
+                </Windows>
+            </Window>
+
+        </Windows>
+
+        <EventHandlers>
+            <EventHandler event="OnInitialize" function="RandomMountUI.OnInitialize" />
+            <EventHandler event="OnShown" function="RandomMountUI.OnShown" />
+            <EventHandler event="OnHidden" function="RandomMountUI.OnHidden" />
+        </EventHandlers>
+    </Window>
+
+</Windows>
+</Interface>
