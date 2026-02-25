@@ -4,7 +4,6 @@
 RandomMount = RandomMount or {}
 RandomMount.MountBagSlotNumbers = {}
 RandomMount.MountNumbers = 0
-RandomMount.HasSquigArmor = false
 RandomMount.SquigMountSlot = -1
 
 ----------------------------------------------------------------
@@ -148,15 +147,18 @@ end
 ----------------------------------------------------------------
 -- Squig Armor buff detection
 ----------------------------------------------------------------
-function RandomMount.OnEvent()
-    RandomMount.HasSquigArmor = false
+function RandomMount.CheckSquigArmor()
+    if GameData.Player.career.line ~= GameData.CareerLine.SQUIG_HERDER then
+        return false
+    end
     local curBuffs = GetBuffs(GameData.BuffTargetType.SELF)
     for _, k in pairs(curBuffs) do
-        if k.abilityId == RandomMount.Constants.SQUIG_ARMOR_ABILITY_ID then
-            RandomMount.HasSquigArmor = true
-            break
+        if k.abilityId == RandomMount.Constants.SQUIG_ARMOR_ABILITY_ID
+           or k.name == L"Squig Armor" then
+            return true
         end
     end
+    return false
 end
 
 ----------------------------------------------------------------
@@ -199,12 +201,13 @@ end
 -- Mount action
 ----------------------------------------------------------------
 function RandomMount.Mount()
-    if RandomMount.HasSquigArmor and RandomMount.SquigMountSlot >= 0 then
+    RandomMount.buildMountsInBagPack()
+
+    if RandomMount.CheckSquigArmor() and RandomMount.SquigMountSlot >= 0 then
         SendUseItem(GameData.ItemLocs.INVENTORY, RandomMount.SquigMountSlot, 0, 0, 0)
         return
     end
 
-    RandomMount.buildMountsInBagPack()
     if RandomMount.MountNumbers == 0 then
         RandomMount.print("no mounts available")
         return

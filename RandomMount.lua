@@ -23,10 +23,8 @@ function RandomMount.Initialize()
     RandomMount.buildMountsInBagPack()
     RandomMount.CreateMacro(L"RandomMount", L"/script RandomMount.Mount()", 218)
 
-    -- Only register buff tracking for Squig Herders (Fasta Squiggy detection)
-    if GameData.Player.career.line == GameData.CareerLine.SQUIG_HERDER then
-        RegisterEventHandler(SystemData.Events.PLAYER_EFFECTS_UPDATED, "RandomMount.OnEvent")
-    end
+    -- Squig Armor detection runs fresh each time Mount() is called
+    -- No event registration needed
 
     RandomMount.print("RandomMount " .. RandomMount.Constants.VERSION .. " loaded. Use /rm show to open settings.")
 end
